@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ml"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rahul GameHub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#09090b;color:#fff;padding:16px 14px 110px}
+.wrap{max-width:900px;margin:auto}header{display:flex;align-items:center;gap:13px;margin:8px 0 18px}
+.logo{width:56px;height:56px;border-radius:18px;background:linear-gradient(145deg,#3f3f46,#18181b);display:grid;place-items:center;font-size:30px;border:1px solid rgba(255,255,255,.18)}
+h1{margin:0;font-size:31px}.sub{color:#c9c9cf}.version{color:#8b8b93;font-size:13px;margin-top:3px}
+.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:24px;backdrop-filter:blur(14px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{padding:18px;text-align:left;color:#fff;cursor:pointer}.card b{font-size:20px;display:block;margin:8px 0 4px}.card span{color:#c9c9cf}
+.card.active{outline:2px solid #fff}.icon{font-size:38px}
+button{border:0;border-radius:999px;padding:14px 18px;font-weight:800;background:#f4f4f5;color:#111;cursor:pointer}
+.ghost{background:rgba(255,255,255,.12);color:#fff}input{width:100%;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:#111;color:#fff}
+section{padding:16px;margin:14px 0}h2{font-size:25px;margin:20px 0 12px}
+#game{width:100%;aspect-ratio:4/3;background:#000;border-radius:18px;overflow:hidden;display:none}
+.note{color:#c9c9cf;line-height:1.55}.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1}
+#dock{position:fixed;left:12px;right:12px;bottom:14px;border-radius:999px;display:flex;justify-content:space-around;padding:10px;background:rgba(39,39,42,.85);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px)}
+#dock button{background:transparent;color:#fff;display:grid;place-items:center;gap:2px;font-size:12px;padding:7px 12px}
+</style></head><body><div class="wrap">
+<header><div class="logo">🎮</div><div><h1>Rahul GameHub</h1><div class="sub">Game emulator • ROM play ചെയ്യൂ</div><div class="version">Version: 18 Dec</div></div></header>
+
+<h2>🎮 Game Systems</h2>
+<div class="grid" id="systems"></div>
+
+<section class="glass">
+<h2 style="margin-top:0">📁 ROM File</h2>
+<p class="note">ആദ്യം മുകളിൽ game system select ചെയ്യൂ. പിന്നെ നിങ്ങളുടെ phone-ൽ ഉള്ള ROM file select ചെയ്ത് Play അമർത്തൂ.</p>
+<input type="file" id="romFile">
+<div class="row" style="margin-top:12px"><button id="playBtn" type="button">▶ Play Game</button><button id="fsBtn" class="ghost" type="button">⛶ Fullscreen</button></div>
+<p class="note" id="status">System: NES</p>
+</section>
+
+<div id="game"></div>
+
+<section class="glass"><h2 style="margin-top:0">🏎️ GTA V / PC Games</h2>
+<p class="note">GTA V പോലുള്ള PC games-ന് GameSir GameHub app വേണം. Steam-ൽ നിങ്ങൾ വാങ്ങിയ GTA V അതിൽ sign in ചെയ്ത് download ചെയ്ത് play ചെയ്യാം.</p>
+<button type="button" style="width:100%" onclick="location.href='https://gamehub.gamesir.com'">▶ GameHub download ചെയ്യൂ</button></section>
+<section class="glass"><h2 style="margin-top:0">🕹️ Controls</h2>
+<p class="note">Phone-ൽ screen controls വരും. Computer keyboard ആണെങ്കിൽ arrow keys, Z, X, Enter, Shift ഉപയോഗിക്കാം. Game save browser-ൽ തന്നെ സൂക്ഷിക്കും.</p></section>
+</div>
+
+<nav id="dock">
+<button type="button" onclick="scrollTo({top:0,behavior:'smooth'})">⌂<span>Home</span></button>
+<button type="button" onclick="document.getElementById('systems').scrollIntoView({behavior:'smooth'})">▦<span>Games</span></button>
+<button type="button" onclick="document.getElementById('romFile').click()">＋<span>Add ROM</span></button>
+<button type="button" onclick="document.getElementById('playBtn').click()">▶<span>Play</span></button>
+</nav>
+
+<script>
+const SYSTEMS=[
+ ['NES','Nintendo','nes','🎮'],['SNES','Super Nintendo','snes','🕹️'],
+ ['Game Boy','GB / GBC','gb','👾'],['Game Boy Advance','GBA','gba','🎯'],
+ ['Nintendo 64','N64','n64','⭐'],['Sega Genesis','Mega Drive','segaMD','💙'],
+ ['PlayStation','PS1','psx','🅿️'],['Arcade','MAME','arcade','🏆'],
+ ['Atari 2600','Atari','atari2600','🛸']
+];
+let core='nes',coreName='NES';
+const box=document.getElementById('systems');
+SYSTEMS.forEach((s,i)=>{
+ const b=document.createElement('button');b.type='button';b.className='glass card'+(i===0?' active':'');
+ b.innerHTML='<div class="icon">'+s[3]+'</div><b>'+s[0]+'</b><span>'+s[1]+'</span>';
+ b.onclick=()=>{core=s[2];coreName=s[0];box.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ document.getElementById('status').textContent='System: '+coreName};
+ box.appendChild(b);
+});
+document.getElementById('playBtn').onclick=()=>{
+ const f=document.getElementById('romFile').files[0];
+ const status=document.getElementById('status');
+ if(!f){status.textContent='❌ ആദ്യം ROM file select ചെയ്യൂ.';return}
+ const game=document.getElementById('game');game.style.display='block';game.innerHTML='';
+ window.EJS_player='#game';window.EJS_core=core;window.EJS_gameUrl=URL.createObjectURL(f);
+ window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';
+ window.EJS_startOnLoaded=true;
+ const old=document.getElementById('ejsLoader');if(old)old.remove();
+ const sc=document.createElement('script');sc.id='ejsLoader';
+ sc.src='https://cdn.emulatorjs.org/stable/data/loader.js';
+ sc.onload=()=>status.textContent='▶ '+f.name+' • '+coreName;
+ sc.onerror=()=>status.textContent='❌ Emulator load ആയില്ല. Internet check ചെയ്യൂ.';
+ document.body.appendChild(sc);
+ game.scrollIntoView({behavior:'smooth'});
+};
+document.getElementById('fsBtn').onclick=()=>{
+ const g=document.getElementById('game');if(g.requestFullscreen)g.requestFullscreen();
+};
+</script></body></html>
